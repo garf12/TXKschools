@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bowie County School District Report Card 2024-25</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@400;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --c-tisd:#D93644;--c-leisd:#E8913A;--c-pgisd:#1A8A7D;--c-rlisd:#1B3A4B;--c-rwisd:#7B2D8E;
+  --bg:#F5F3EE;--surface:#fff;--surface-alt:#EDEBE5;--ink:#111;--ink2:#555;--ink3:#999;
+  --border:#DDD8D0;--accent:#C44536;--radius:8px;
+  --ga:#1A8A7D;--gb:#4E9E7E;--gc:#E8913A;--gd:#D96840;--gf:#D93644;
+}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;font-size:15px}
+
+/* ── TOP NAV ── */
+.topnav{
+  position:sticky;top:0;z-index:100;
+  background:var(--ink);color:#fff;
+  overflow-x:auto;-webkit-overflow-scrolling:touch;
+  white-space:nowrap;
+  border-bottom:3px solid var(--accent);
+}
+.topnav-inner{display:flex;align-items:stretch;min-width:max-content}
+.topnav a{
+  display:inline-block;padding:12px 14px;
+  color:#aaa;text-decoration:none;font-size:0.78rem;font-weight:500;
+  transition:color .15s,background .15s;
+  border-bottom:2px solid transparent;
+}
+.topnav a:hover,.topnav a.active{color:#fff;background:#ffffff10;border-bottom-color:var(--accent)}
+
+/* ── LAYOUT ── */
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+section{padding:40px 0;border-bottom:1px solid var(--border)}
+.sec-label{font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--ink3);text-transform:uppercase;letter-spacing:.1em}
+.sec-title{font-family:'Source Serif 4',Georgia,serif;font-size:1.6rem;line-height:1.25;margin:4px 0 6px}
+.sec-desc{color:var(--ink2);font-size:.88rem;margin-bottom:24px;max-width:640px}
+
+/* ── HERO ── */
+.hero{background:var(--ink);color:#fff;padding:48px 0 0;text-align:center}
+.hero h1{font-family:'Source Serif 4',Georgia,serif;font-size:2rem;line-height:1.2;max-width:600px;margin:0 auto}
+.hero .sub{color:#aaa;margin:10px auto 0;max-width:500px;font-size:.92rem}
+.hero .stats{display:flex;justify-content:center;gap:24px;margin-top:20px;font-size:.8rem;color:#777}
+
+/* ── RATING CARDS ── */
+.ratings{display:grid;grid-template-columns:1fr 1fr;gap:0;background:var(--surface);border-bottom:1px solid var(--border)}
+.rcard{padding:20px 16px;text-align:center;border-bottom:1px solid var(--border);border-right:1px solid var(--border)}
+.rcard:nth-child(2n){border-right:none}
+.rcard:last-child{border-bottom:none}
+.rcard .dot{width:12px;height:12px;border-radius:50%;margin:0 auto 8px}
+.rcard .dname{font-weight:700;font-size:.88rem;margin-bottom:6px;color:var(--ink)}
+.rcard .dsub{font-size:.72rem;color:var(--ink3);margin-top:6px}
+.rcard .letter{font-family:'Source Serif 4',serif;font-size:2.6rem;font-weight:700;line-height:1}
+.rcard .score{font-family:'JetBrains Mono',monospace;font-size:.82rem;color:var(--ink2);margin-top:2px}
+.ratings{color:var(--ink)}
+
+/* ── CARDS ── */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:20px}
+.card-title{font-size:.78rem;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--ink2);margin-bottom:14px}
+.row{display:flex;flex-direction:column;gap:20px}
+
+/* ── CHARTS ── */
+.cbox canvas{width:100%!important;height:100%!important}
+
+/* ── TABLES ── */
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -20px;padding:0 20px}
+table{width:100%;border-collapse:collapse;font-size:.8rem}
+thead th{text-align:left;padding:8px 10px;font-weight:600;font-size:.72rem;text-transform:uppercase;letter-spacing:.04em;color:var(--ink2);border-bottom:2px solid var(--ink);white-space:nowrap}
+tbody td{padding:8px 10px;border-bottom:1px solid var(--border);white-space:nowrap}
+tbody tr:hover{background:var(--surface-alt)}
+.mono{font-family:'JetBrains Mono',monospace;text-align:right;font-size:.78rem}
+
+/* ── BADGES ── */
+.gb{display:inline-block;padding:2px 7px;border-radius:3px;font-weight:700;font-size:.72rem;font-family:'JetBrains Mono',monospace;color:#fff}
+.gb-A{background:var(--ga)}.gb-B{background:var(--gb)}.gb-C{background:var(--gc)}.gb-D{background:var(--gd)}.gb-F{background:var(--gf)}
+.status-csi{background:var(--gf);color:#fff;padding:2px 7px;border-radius:3px;font-size:.68rem;font-weight:700}
+.status-tsi{background:var(--gd);color:#fff;padding:2px 7px;border-radius:3px;font-size:.68rem;font-weight:700}
+.status-ats{background:var(--gc);color:#fff;padding:2px 7px;border-radius:3px;font-size:.68rem;font-weight:700}
+
+/* ── LEGEND ── */
+.legend{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:20px;font-size:.78rem}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:middle;margin-right:4px}
+
+/* ── CALLOUT ── */
+.callout{padding:14px 16px;background:#D9364410;border-left:4px solid var(--accent);border-radius:0 var(--radius) var(--radius) 0;font-size:.85rem;color:var(--ink2);margin-top:16px}
+.callout strong{color:var(--ink)}
+.note{font-size:.76rem;color:var(--ink3);margin-top:10px;font-style:italic}
+
+/* ── FINDINGS ── */
+.finding{padding:16px 20px;background:var(--surface);border-left:4px solid var(--accent);border-radius:0 var(--radius) var(--radius) 0;margin-bottom:14px;box-shadow:0 1px 3px #0001}
+.finding .fn{font-family:'JetBrains Mono',monospace;font-size:.68rem;color:var(--ink3);text-transform:uppercase;letter-spacing:.08em}
+.finding h4{font-size:.95rem;margin:3px 0 5px}
+.finding p{font-size:.84rem;color:var(--ink2);line-height:1.5}
+
+/* ── FOOTER ── */
+footer{padding:32px 16px;text-align:center;font-size:.76rem;color:var(--ink3)}
+
+/* ── TABLET+ ── */
+@media(min-width:640px){
+  .wrap{padding:0 24px}
+  .hero h1{font-size:2.4rem}
+  .ratings{grid-template-columns:repeat(5,1fr)}
+  .rcard{border-bottom:none;border-right:1px solid var(--border);padding:28px 16px}
+  .rcard:nth-child(2n){border-right:1px solid var(--border)}
+  .rcard:last-child{border-right:none}
+  .rcard .letter{font-size:3rem}
+  .row{flex-direction:row}
+  .row>.card{flex:1;min-width:0}
+  .sec-title{font-size:1.8rem}
+}
+@media(min-width:900px){
+  .wrap{padding:0 32px}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<div class="topnav">
+<div class="topnav-inner">
+  <a href="#overview">Overview</a>
+  <a href="#demographics">Demographics</a>
+  <a href="#staar">STAAR</a>
+  <a href="#gaps">Gaps</a>
+  <a href="#special">Special Pops</a>
+  <a href="#graduation">Graduation</a>
+  <a href="#ccmr">CCMR</a>
+  <a href="#attendance">Attendance</a>
+  <a href="#growth">Growth</a>
+  <a href="#discipline">Discipline</a>
+  <a href="#campus">Campuses</a>
+  <a href="#staff">Staff</a>
+  <a href="#rda">RDA</a>
+  <a href="#findings">Findings</a>
+</div>
+</div>
+
+<!-- HERO -->
+<div class="hero" id="overview">
+  <div class="wrap">
+    <h1>How Do Our Schools Measure Up?</h1>
+    <p class="sub">TEA 2024-25 accountability data for five Bowie County school districts in the Texarkana area.</p>
+    <div class="stats"><span>13,169 students</span><span>28 campuses</span><span>2024-25</span></div>
+  </div>
+  <div class="ratings" style="margin-top:32px">
+    <div class="rcard">
+      <div class="dot" style="background:var(--c-rlisd)"></div>
+      <div class="dname">Red Lick ISD</div>
+      <div class="letter" style="color:var(--ga)">A</div>
+      <div class="score">91 / 100</div>
+      <div class="dsub">504 students &middot; 2 campuses</div>
+    </div>
+    <div class="rcard">
+      <div class="dot" style="background:var(--c-pgisd)"></div>
+      <div class="dname">Pleasant Grove ISD</div>
+      <div class="letter" style="color:var(--gb)">B</div>
+      <div class="score">88 / 100</div>
+      <div class="dsub">2,365 students &middot; 4 campuses</div>
+    </div>
+    <div class="rcard">
+      <div class="dot" style="background:var(--c-rwisd)"></div>
+      <div class="dname">Redwater ISD</div>
+      <div class="letter" style="color:var(--gb)">B</div>
+      <div class="score">83 / 100</div>
+      <div class="dsub">1,100 students &middot; 4 campuses</div>
+    </div>
+    <div class="rcard">
+      <div class="dot" style="background:var(--c-tisd)"></div>
+      <div class="dname">Texarkana ISD</div>
+      <div class="letter" style="color:var(--gd)">D</div>
+      <div class="score">69 / 100</div>
+      <div class="dsub">7,264 students &middot; 14 campuses</div>
+    </div>
+    <div class="rcard">
+      <div class="dot" style="background:var(--c-leisd)"></div>
+      <div class="dname">Liberty-Eylau ISD</div>
+      <div class="letter" style="color:var(--gd)">D</div>
+      <div class="score">63 / 100</div>
+      <div class="dsub">1,936 students &middot; 4 campuses</div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════ S1: ACCOUNTABILITY ════════ -->
+<section id="accountability"><div class="wrap">
+  <div class="sec-label">Section 01</div>
+  <div class="sec-title">Accountability Domain Scores</div>
+  <div class="sec-desc">TEA scores districts on Student Achievement, School Progress, and Closing the Gaps.</div>
+  <div class="legend">
+    <span><i style="background:var(--c-tisd)"></i>Texarkana</span>
+    <span><i style="background:var(--c-leisd)"></i>Liberty-Eylau</span>
+    <span><i style="background:var(--c-pgisd)"></i>Pleasant Grove</span>
+    <span><i style="background:var(--c-rlisd)"></i>Red Lick</span>
+    <span><i style="background:var(--c-rwisd)"></i>Redwater</span>
+  </div>
+  <div class="card"><div class="card-title">Domain Scores</div><div class="cbox"><canvas id="c_domains" height="300"></canvas></div></div>
+  <div class="card">
+    <div class="card-title">Full Accountability Scores</div>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Metric</th><th>TISD</th><th>LEISD</th><th>PGISD</th><th>RLISD</th><th>RWISD</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Overall</strong></td><td><span class="gb gb-D">D 69</span></td><td><span class="gb gb-D">D 63</span></td><td><span class="gb gb-B">B 88</span></td><td><span class="gb gb-A">A 91</span></td><td><span class="gb gb-B">B 83</span></td></tr>
+        <tr><td>Student Achievement</td><td class="mono">68</td><td class="mono">60</td><td class="mono">89</td><td class="mono">92</td><td class="mono">83</td></tr>
+        <tr><td>School Progress</td><td class="mono">71</td><td class="mono">63</td><td class="mono">86</td><td class="mono">89</td><td class="mono">81</td></tr>
+        <tr><td>&emsp;Academic Growth</td><td class="mono">62</td><td class="mono">59</td><td class="mono">77</td><td class="mono">89</td><td class="mono">69</td></tr>
+        <tr><td>&emsp;Relative Performance</td><td class="mono">71</td><td class="mono">63</td><td class="mono">86</td><td class="mono">67</td><td class="mono">81</td></tr>
+        <tr><td>Closing the Gaps</td><td class="mono">67</td><td class="mono">63</td><td class="mono">86</td><td class="mono">90</td><td class="mono">82</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</div></section>
+
+<!-- ════════ S2: DEMOGRAPHICS ════════ -->
+<section id="demographics"><div class="wrap">
+  <div class="sec-label">Section 02</div>
+  <div class="sec-title">Enrollment & Demographics</div>
+  <div class="sec-desc">District size, racial composition, economic status, and special populations.</div>
+  <div class="row">
+    <div class="card"><div class="card-title">Enrollment</div><div class="cbox"><canvas id="c_enroll" height="220"></canvas></div></div>
+    <div class="card"><div class="card-title">% Economically Disadvantaged</div><div class="cbox"><canvas id="c_econ" height="220"></canvas></div></div>
+  </div>
+  <div class="card"><div class="card-title">Racial/Ethnic Composition</div><div class="cbox"><canvas id="c_race" height="280"></canvas></div></div>
+  <div class="card">
+    <div class="card-title">Special Populations</div>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Population</th><th>TISD</th><th>LEISD</th><th>PGISD</th><th>RLISD</th><th>RWISD</th></tr></thead>
+      <tbody>
+        <tr><td>Special Education</td><td class="mono">17.2%</td><td class="mono">18.5%</td><td class="mono">16.9%</td><td class="mono">10.9%</td><td class="mono">14.6%</td></tr>
+        <tr><td>EB/EL</td><td class="mono">10.3%</td><td class="mono">3.3%</td><td class="mono">2.4%</td><td class="mono">1.2%</td><td class="mono">0.9%</td></tr>
+        <tr><td>At-Risk</td><td class="mono">56.4%</td><td class="mono">61.2%</td><td class="mono">34.4%</td><td class="mono">29.6%</td><td class="mono">32.1%</td></tr>
+        <tr><td>Title I</td><td class="mono">60.2%</td><td class="mono">--</td><td class="mono">42.6%</td><td class="mono">25.8%</td><td class="mono">100.0%</td></tr>
+        <tr><td>Military Connected</td><td class="mono">3.4%</td><td class="mono">--</td><td class="mono">7.0%</td><td class="mono">12.1%</td><td class="mono">10.4%</td></tr>
+        <tr><td>Poverty Level</td><td>High/Mod</td><td>All High</td><td>Mixed</td><td>All Low</td><td>All Mod</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</div></section>
+
+<!-- ════════ S3: STAAR ════════ -->
+<section id="staar"><div class="wrap">
+  <div class="sec-label">Section 03</div>
+  <div class="sec-title">STAAR Performance</div>
+  <div class="sec-desc">State assessment results across all subjects and performance levels.</div>
+  <div class="card"><div class="card-title">All Subjects &mdash; By Performance Level</div><div class="cbox"><canvas id="c_staar_all" height="280"></canvas></div></div>
+  <div class="row">
+    <div class="card"><div class="card-title">By Subject &mdash; Approaches GL+</div><div class="cbox"><canvas id="c_staar_app" height="280"></canvas></div></div>
+    <div class="card"><div class="card-title">By Subject &mdash; Meets GL+</div><div class="cbox"><canvas id="c_staar_meets" height="280"></canvas></div></div>
+  </div>
+  <div class="card"><div class="card-title">By Subject &mdash; Masters GL</div><div class="cbox"><canvas id="c_staar_masters" height="280"></canvas></div></div>
+</div></section>
+
+<!-- ════════ S4: GAPS ════════ -->
+<section id="gaps"><div class="wrap">
+  <div class="sec-label">Section 04</div>
+  <div class="sec-title">Achievement Gaps by Race</div>
+  <div class="sec-desc">Performance differences across racial and ethnic groups.</div>
+  <div class="row">
+    <div class="card"><div class="card-title">Approaches GL+ by Race</div><div class="cbox"><canvas id="c_gap_app" height="300"></canvas></div></div>
+    <div class="card"><div class="card-title">Meets GL+ by Race</div><div class="cbox"><canvas id="c_gap_meets" height="300"></canvas></div></div>
+  </div>
+  <div class="callout"><strong>Key disparity:</strong> In Texarkana ISD, African American students score 48% at Approaches vs. 83% for White students &mdash; a 35-point gap.</div>
+</div></section>
+
+<!-- ════════ S5: SPECIAL POPS ════════ -->
+<section id="special"><div class="wrap">
+  <div class="sec-label">Section 05</div>
+  <div class="sec-title">Special Populations Performance</div>
+  <div class="sec-desc">How economically disadvantaged, special education, and English learner students perform.</div>
+  <div class="row">
+    <div class="card"><div class="card-title">Approaches GL+ by Population</div><div class="cbox"><canvas id="c_sp_app" height="300"></canvas></div></div>
+    <div class="card"><div class="card-title">Meets GL+ by Population</div><div class="cbox"><canvas id="c_sp_meets" height="300"></canvas></div></div>
+  </div>
+</div></section>
+
+<!-- ════════ S6: GRADUATION ════════ -->
+<section id="graduation"><div class="wrap">
+  <div class="sec-label">Section 06</div>
+  <div class="sec-title">Graduation & Dropout</div>
+  <div class="sec-desc">Graduation rates, dropout rates, and diploma types. Red Lick is K-8 only.</div>
+  <div class="row">
+    <div class="card"><div class="card-title">4-Year Graduation Rate (Class of 2024)</div><div class="cbox"><canvas id="c_grad" height="250"></canvas></div></div>
+    <div class="card"><div class="card-title">4-Year Longitudinal Dropout Rate</div><div class="cbox"><canvas id="c_dropout" height="250"></canvas></div></div>
+  </div>
+  <div class="card"><div class="card-title">Diploma Types (Class of 2024)</div><div class="cbox"><canvas id="c_diploma" height="250"></canvas></div></div>
+  <div class="card">
+    <div class="card-title">Graduation Detail</div>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Metric</th><th>TISD</th><th>LEISD</th><th>PGISD</th><th>RWISD</th><th>State</th></tr></thead>
+      <tbody>
+        <tr><td><strong>4-Year Rate</strong></td><td class="mono">88.2%</td><td class="mono">95.2%</td><td class="mono">98.3%</td><td class="mono">97.5%</td><td class="mono">90.7%</td></tr>
+        <tr><td>African American</td><td class="mono">88.2%</td><td class="mono">93.8%</td><td class="mono">100%</td><td class="mono">--</td><td class="mono">88.2%</td></tr>
+        <tr><td>Hispanic</td><td class="mono">87.7%</td><td class="mono">100%</td><td class="mono">100%</td><td class="mono">--</td><td class="mono">88.2%</td></tr>
+        <tr><td>White</td><td class="mono">87.4%</td><td class="mono">95.6%</td><td class="mono">97.3%</td><td class="mono">97.1%</td><td class="mono">93.4%</td></tr>
+        <tr><td>Econ Disadvantaged</td><td class="mono">86.4%</td><td class="mono">94.8%</td><td class="mono">97.8%</td><td class="mono">96.8%</td><td class="mono">87.7%</td></tr>
+        <tr><td>Special Education</td><td class="mono">83.6%</td><td class="mono">95.2%</td><td class="mono">100%</td><td class="mono">100%</td><td class="mono">81.3%</td></tr>
+        <tr><td>5-Year (Class 2023)</td><td class="mono">85.3%</td><td class="mono">85.8%</td><td class="mono">99.0%</td><td class="mono">98.7%</td><td class="mono">92.1%</td></tr>
+        <tr><td>6-Year (Class 2022)</td><td class="mono">77.7%</td><td class="mono">94.3%</td><td class="mono">99.4%</td><td class="mono">96.4%</td><td class="mono">92.2%</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</div></section>
+
+<!-- ════════ S7: CCMR ════════ -->
+<section id="ccmr"><div class="wrap">
+  <div class="sec-label">Section 07</div>
+  <div class="sec-title">College, Career & Military Readiness</div>
+  <div class="sec-desc">CCMR rates and readiness pathways for the Class of 2024.</div>
+  <div class="card"><div class="card-title">Overall CCMR Rate</div><div class="cbox"><canvas id="c_ccmr" height="250"></canvas></div></div>
+  <div class="card">
+    <div class="card-title">CCMR Components</div>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Indicator</th><th>TISD</th><th>LEISD</th><th>PGISD</th><th>RWISD</th></tr></thead>
+      <tbody>
+        <tr><td>TSI Both Subjects</td><td class="mono">37.6%</td><td class="mono">23.9%</td><td class="mono">61.4%</td><td class="mono">25.0%</td></tr>
+        <tr><td>AP/IB Met Criterion</td><td class="mono">12.5%</td><td class="mono">0.0%</td><td class="mono">21.7%</td><td class="mono">0.0%</td></tr>
+        <tr><td>Dual Course Credits</td><td class="mono">47.7%</td><td class="mono">43.0%</td><td class="mono">81.9%</td><td class="mono">70.0%</td></tr>
+        <tr><td>Industry-Based Cert</td><td class="mono">36.7%</td><td class="mono">16.9%</td><td class="mono">23.5%</td><td class="mono">12.5%</td></tr>
+        <tr><td>Level I/II Certificate</td><td class="mono">2.0%</td><td class="mono">4.2%</td><td class="mono">0.0%</td><td class="mono">10.0%</td></tr>
+        <tr><td>Military Enlistment</td><td class="mono">0.4%</td><td class="mono">0.0%</td><td class="mono">6.0%</td><td class="mono">2.5%</td></tr>
+        <tr><td>Associate Degree</td><td class="mono">4.2%</td><td class="mono">0.0%</td><td class="mono">0.6%</td><td class="mono">0.0%</td></tr>
+        <tr><td>CTE Completers</td><td class="mono">35.4%</td><td class="mono">44.4%</td><td class="mono">43.4%</td><td class="mono">43.8%</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</div></section>
+
+<!-- ════════ S8: ATTENDANCE ════════ -->
+<section id="attendance"><div class="wrap">
+  <div class="sec-label">Section 08</div>
+  <div class="sec-title">Attendance & Chronic Absenteeism</div>
+  <div class="sec-desc">Attendance rates and students missing 10%+ of school days.</div>
+  <div class="row">
+    <div class="card"><div class="card-title">Attendance Rate</div><div class="cbox"><canvas id="c_attend" height="250"></canvas></div></div>
+    <div class="card"><div class="card-title">Chronic Absenteeism</div><div class="cbox"><canvas id="c_absent" height="250"></canvas></div></div>
+  </div>
+  <div class="card"><div class="card-title">Chronic Absenteeism by Demographic</div><div class="cbox"><canvas id="c_absent_demo" height="300"></canvas></div></div>
+</div></section>
+
+<!-- ════════ S9: KINDERGARTEN ════════ -->
+<section id="kindergarten"><div class="wrap">
+  <div class="sec-label">Section 09</div>
+  <div class="sec-title">Kindergarten Readiness</div>
+  <div class="sec-desc">Data only available for two districts.</div>
+  <div class="card">
+    <div class="card-title">Kindergarten Readiness</div>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Metric</th><th>LEISD</th><th>PGISD</th><th>State</th></tr></thead>
+      <tbody>
+        <tr><td><strong>% Ready (2024-25)</strong></td><td class="mono">45.0%</td><td class="mono">56.2%</td><td class="mono">51.0%</td></tr>
+        <tr><td>Students Assessed</td><td class="mono">109</td><td class="mono">137</td><td class="mono">--</td></tr>
+        <tr><td>Students Ready</td><td class="mono">49</td><td class="mono">77</td><td class="mono">--</td></tr>
+        <tr><td>Pre-K Attendees: % Ready</td><td class="mono">44.9%</td><td class="mono">69.0%</td><td class="mono">55.0%</td></tr>
+        <tr><td>Trend (2023-24)</td><td class="mono">42.7%</td><td class="mono">--</td><td class="mono">52.5%</td></tr>
+        <tr><td>Trend (2022-23)</td><td class="mono">37.1%</td><td class="mono">--</td><td class="mono">48.9%</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">Data for Texarkana ISD, Red Lick ISD, and Redwater ISD not yet available.</p>
+  </div>
+</div></section>
+
+<!-- ════════ S10: GROWTH ════════ -->
+<section id="growth"><div class="wrap">
+  <div class="sec-label">Section 10</div>
+  <div class="sec-title">Academic Growth</div>
+  <div class="sec-desc">Year-over-year progress and accelerated learning for students who were behind.</div>
+  <div class="row">
+    <div class="card"><div class="card-title">Combined Growth Score</div><div class="cbox"><canvas id="c_growth" height="250"></canvas></div></div>
+    <div class="card"><div class="card-title">Accelerated Learning (% Moving Up)</div><div class="cbox"><canvas id="c_accel" height="250"></canvas></div></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Growth Detail</div>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Metric</th><th>TISD</th><th>LEISD</th><th>RLISD</th><th>RWISD</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Growth Score</strong></td><td class="mono">55</td><td class="mono">53</td><td class="mono">79</td><td class="mono">66</td></tr>
+        <tr><td>Annual Growth</td><td class="mono">53</td><td class="mono">51</td><td class="mono">78</td><td class="mono">65</td></tr>
+        <tr><td>Accel Learning Score</td><td class="mono">21</td><td class="mono">23</td><td class="mono">43</td><td class="mono">33</td></tr>
+        <tr><td>Tests Evaluated</td><td class="mono">5,734</td><td class="mono">1,661</td><td class="mono">541</td><td class="mono">989</td></tr>
+        <tr><td>Needing Accel Learning</td><td class="mono">2,005</td><td class="mono">746</td><td class="mono">60</td><td class="mono">123</td></tr>
+        <tr><td>Moved Up</td><td class="mono">426</td><td class="mono">169</td><td class="mono">26</td><td class="mono">41</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">Pleasant Grove ISD growth detail matrices not available.</p>
+  </div>
+</div></section>
+
+<!-- ════════ S11: DISCIPLINE ════════ -->
+<section id="discipline"><div class="wrap">
+  <div class="sec-label">Section 11</div>
+  <div class="sec-title">Discipline Data</div>
+  <div class="sec-desc">Discipline rates, racial disparities, and action types from 2024-25 PEIMS data.</div>
+  <div class="row">
+    <div class="card"><div class="card-title">% Students Disciplined</div><div class="cbox"><canvas id="c_disc_rate" height="250"></canvas></div></div>
+    <div class="card"><div class="card-title">Actions per Disciplined Student</div><div class="cbox"><canvas id="c_disc_act" height="250"></canvas></div></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Discipline Actions by Type</div>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Action</th><th>TISD</th><th>LEISD</th><th>PGISD</th><th>RLISD</th><th>RWISD</th></tr></thead>
+      <tbody>
+        <tr><td>ISS Students</td><td class="mono">1,054</td><td class="mono">493</td><td class="mono">115</td><td class="mono">17</td><td class="mono">134</td></tr>
+        <tr><td>ISS Actions</td><td class="mono">2,206</td><td class="mono">1,069</td><td class="mono">185</td><td class="mono">20</td><td class="mono">213</td></tr>
+        <tr><td>OSS Students</td><td class="mono">484</td><td class="mono">90</td><td class="mono">24</td><td class="mono">--</td><td class="mono">25</td></tr>
+        <tr><td>OSS Actions</td><td class="mono">839</td><td class="mono">142</td><td class="mono">32</td><td class="mono">--</td><td class="mono">30</td></tr>
+        <tr><td>DAEP Students</td><td class="mono">259</td><td class="mono">129</td><td class="mono">21</td><td class="mono">*</td><td class="mono">23</td></tr>
+        <tr><td>DAEP Actions</td><td class="mono">296</td><td class="mono">177</td><td class="mono">25</td><td class="mono">*</td><td class="mono">27</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Racial Disparity in ISS Rates</div>
+    <div class="cbox"><canvas id="c_disc_race" height="250"></canvas></div>
+    <div class="callout"><strong>Black:White ISS ratio</strong> &mdash; Texarkana ISD: 2.8:1 &middot; Liberty-Eylau: 1.8:1 &middot; Pleasant Grove: 3.4:1</div>
+  </div>
+</div></section>
+
+<!-- ════════ S12: CAMPUS ════════ -->
+<section id="campus"><div class="wrap">
+  <div class="sec-label">Section 12</div>
+  <div class="sec-title">Campus-Level Ratings</div>
+  <div class="sec-desc">Individual school ratings across all 28 campuses.</div>
+
+  <div class="card">
+    <div class="card-title">Texarkana ISD &mdash; 14 Campuses</div>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Campus</th><th>Grades</th><th>%EcoDis</th><th>Overall</th><th>Ach</th><th>Growth</th><th>Gaps</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td>Morriss Math & Eng</td><td>KG-5</td><td class="mono">33.6%</td><td><span class="gb gb-A">A 96</span></td><td><span class="gb gb-A">97</span></td><td><span class="gb gb-A">96</span></td><td><span class="gb gb-A">95</span></td><td></td></tr>
+        <tr><td>Options Early Grad HS</td><td>9-12</td><td class="mono">85.2%</td><td><span class="gb gb-A">A 94</span></td><td><span class="gb gb-B">88</span></td><td><span class="gb gb-A">94</span></td><td>NR</td><td></td></tr>
+        <tr><td>Wake Village EL</td><td>PK-5</td><td class="mono">86.5%</td><td><span class="gb gb-B">B 86</span></td><td><span class="gb gb-C">71</span></td><td><span class="gb gb-B">88</span></td><td><span class="gb gb-B">80</span></td><td></td></tr>
+        <tr><td>Texas HS</td><td>9-12</td><td class="mono">66.9%</td><td><span class="gb gb-B">B 83</span></td><td><span class="gb gb-C">79</span></td><td><span class="gb gb-B">84</span></td><td><span class="gb gb-B">82</span></td><td></td></tr>
+        <tr><td>Digital Academy</td><td>5-12</td><td class="mono">40.6%</td><td><span class="gb gb-C">C 76</span></td><td><span class="gb gb-D">68</span></td><td><span class="gb gb-C">72</span></td><td><span class="gb gb-B">86</span></td><td></td></tr>
+        <tr><td>Waggoner Creek EL</td><td>KG-5</td><td class="mono">41.7%</td><td><span class="gb gb-C">C 76</span></td><td><span class="gb gb-C">71</span></td><td><span class="gb gb-C">78</span></td><td><span class="gb gb-C">71</span></td><td></td></tr>
+        <tr><td>Nash EL</td><td>PK-5</td><td class="mono">89.3%</td><td><span class="gb gb-C">C 74</span></td><td><span class="gb gb-D">67</span></td><td><span class="gb gb-C">74</span></td><td><span class="gb gb-C">74</span></td><td></td></tr>
+        <tr><td>Dunbar Early Ed</td><td>EE-PK</td><td class="mono">98.1%</td><td><span class="gb gb-D">D 69</span></td><td>NR</td><td>NR</td><td>NR</td><td></td></tr>
+        <tr><td>Theron Jones ELC</td><td>KG-2</td><td class="mono">97.9%</td><td><span class="gb gb-D">D 69</span></td><td>NR</td><td>NR</td><td>NR</td><td></td></tr>
+        <tr><td>Spring Lake Park EL</td><td>PK-5</td><td class="mono">90.7%</td><td><span class="gb gb-D">D 69</span></td><td><span class="gb gb-F">53</span></td><td><span class="gb gb-D">68</span></td><td><span class="gb gb-C">73</span></td><td><span class="status-tsi">TSI</span></td></tr>
+        <tr><td>Westlawn EL</td><td>3-5</td><td class="mono">93.7%</td><td><span class="gb gb-F">F 56</span></td><td><span class="gb gb-F">41</span></td><td><span class="gb gb-F">52</span></td><td><span class="gb gb-D">65</span></td><td><span class="status-tsi">TSI</span></td></tr>
+        <tr><td>Highland Park EL</td><td>PK-5</td><td class="mono">95.1%</td><td><span class="gb gb-F">F 55</span></td><td><span class="gb gb-F">48</span></td><td><span class="gb gb-F">53</span></td><td><span class="gb gb-D">60</span></td><td><span class="status-csi">CSI</span></td></tr>
+        <tr><td>Texas Middle</td><td>6-8</td><td class="mono">79.7%</td><td><span class="gb gb-F">F 53</span></td><td><span class="gb gb-F">58</span></td><td><span class="gb gb-D">60</span></td><td><span class="gb gb-F">36</span></td><td><span class="status-csi">CSI Re-ID</span></td></tr>
+      </tbody>
+    </table></div>
+  </div>
+
+  <div class="row">
+    <div class="card">
+      <div class="card-title">Liberty-Eylau ISD</div>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Campus</th><th>Overall</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>L-E Early Childhood</td><td><span class="gb gb-D">D 68</span></td><td></td></tr>
+          <tr><td>Liberty-Eylau EL</td><td><span class="gb gb-D">D 68</span></td><td></td></tr>
+          <tr><td>Liberty-Eylau HS</td><td><span class="gb gb-D">D 64</span></td><td></td></tr>
+          <tr><td>Liberty-Eylau Middle</td><td><span class="gb gb-F">F 59</span></td><td><span class="status-tsi">TSI</span></td></tr>
+        </tbody>
+      </table></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Red Lick ISD</div>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Campus</th><th>Overall</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>Red Lick EL</td><td><span class="gb gb-A">A 94</span></td><td></td></tr>
+          <tr><td>Red Lick Middle</td><td><span class="gb gb-A">A 90</span></td><td></td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="card">
+      <div class="card-title">Redwater ISD</div>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Campus</th><th>Overall</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>Redwater EL</td><td><span class="gb gb-A">A 90</span></td><td></td></tr>
+          <tr><td>Redwater JH</td><td><span class="gb gb-A">A 91</span></td><td></td></tr>
+          <tr><td>Redwater HS</td><td><span class="gb gb-B">B 86</span></td><td></td></tr>
+          <tr><td>Redwater INT</td><td><span class="gb gb-C">C 73</span></td><td><span class="status-ats">ATS</span></td></tr>
+        </tbody>
+      </table></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Pleasant Grove ISD</div>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th colspan="3" style="color:var(--ink3);font-style:italic;font-weight:400;text-transform:none;letter-spacing:0">Detailed campus ratings not available for PG ISD</th></tr></thead>
+      </table></div>
+    </div>
+  </div>
+</div></section>
+
+<!-- ════════ S13: STAFF ════════ -->
+<section id="staff"><div class="wrap">
+  <div class="sec-label">Section 13</div>
+  <div class="sec-title">Staff & Resources</div>
+  <div class="sec-desc">Teacher counts, salaries, turnover, and class sizes.</div>
+  <div class="row">
+    <div class="card"><div class="card-title">Student:Teacher Ratio</div><div class="cbox"><canvas id="c_ratio" height="250"></canvas></div></div>
+    <div class="card"><div class="card-title">Avg Teacher Salary</div><div class="cbox"><canvas id="c_salary" height="250"></canvas></div></div>
+  </div>
+  <div class="card"><div class="card-title">Teacher Turnover Rate</div><div class="cbox"><canvas id="c_turnover" height="220"></canvas></div></div>
+  <div class="card">
+    <div class="card-title">Staff Detail</div>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Metric</th><th>TISD</th><th>LEISD</th><th>PGISD</th><th>RLISD</th><th>RWISD</th><th>State</th></tr></thead>
+      <tbody>
+        <tr><td>Total Teachers</td><td class="mono">554.2</td><td class="mono">169.2</td><td class="mono">172.6</td><td class="mono">44.0</td><td class="mono">106.3</td><td class="mono">--</td></tr>
+        <tr><td>Student:Teacher</td><td class="mono">13.1</td><td class="mono">11.4</td><td class="mono">13.7</td><td class="mono">11.5</td><td class="mono">10.4</td><td class="mono">14.4</td></tr>
+        <tr><td>Avg Salary</td><td class="mono">$52,748</td><td class="mono">$55,904</td><td class="mono">$57,320</td><td class="mono">$54,823</td><td class="mono">$54,468</td><td class="mono">$60,673</td></tr>
+        <tr><td>Turnover</td><td class="mono">19.6%</td><td class="mono">23.0%</td><td class="mono">16.0%</td><td class="mono">11.4%</td><td class="mono">19.2%</td><td class="mono">18.8%</td></tr>
+        <tr><td>% Teachers AA</td><td class="mono">27.2%</td><td class="mono">22.5%</td><td class="mono">4.0%</td><td class="mono">2.3%</td><td class="mono">1.9%</td><td class="mono">--</td></tr>
+        <tr><td>% Teachers White</td><td class="mono">63.9%</td><td class="mono">72.2%</td><td class="mono">91.3%</td><td class="mono">90.9%</td><td class="mono">95.3%</td><td class="mono">--</td></tr>
+        <tr><td>% w/ Master's+</td><td class="mono">--</td><td class="mono">--</td><td class="mono">27.9%</td><td class="mono">36.4%</td><td class="mono">25.7%</td><td class="mono">25.1%</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</div></section>
+
+<!-- ════════ S14: RDA ════════ -->
+<section id="rda"><div class="wrap">
+  <div class="sec-label">Section 14</div>
+  <div class="sec-title">RDA & Schools Needing Improvement</div>
+  <div class="sec-desc">Results Driven Accountability determinations and state interventions.</div>
+  <div class="card">
+    <div class="card-title">RDA Determinations</div>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Program</th><th>TISD</th><th>LEISD</th><th>PGISD</th><th>RLISD</th><th>RWISD</th></tr></thead>
+      <tbody>
+        <tr><td>BE/ESL/EB</td><td><strong style="color:var(--gf)">Needs Intervention (DL3)</strong></td><td>--</td><td>--</td><td>Meets Req</td><td>Meets Req</td></tr>
+        <tr><td>OSP</td><td><strong style="color:var(--gd)">Needs Assistance (DL2)</strong></td><td>--</td><td>--</td><td>Meets Req</td><td>Meets Req</td></tr>
+        <tr><td>SPED</td><td><strong style="color:var(--gf)">Needs Intervention (DL3)</strong></td><td><strong style="color:var(--gf)">Needs Subst. Intervention</strong></td><td>Meets Req</td><td>Meets Req</td><td>Meets Req</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+  <div class="card">
+    <div class="card-title">TISD Significant Disproportionality Flags</div>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Indicator</th><th>Group</th><th>Risk Ratio</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td>Speech/Language Impairments</td><td>White</td><td class="mono">2.8</td><td><strong style="color:var(--gf)">SD Year 3</strong></td></tr>
+        <tr><td>OSS/Expulsion &le;10 Days</td><td>African American</td><td class="mono">4.7</td><td><strong style="color:var(--gf)">SD Year 3</strong></td></tr>
+        <tr><td>ISS &gt;10 Days</td><td>African American</td><td class="mono">10.2</td><td><strong style="color:var(--gf)">SD Year 3</strong></td></tr>
+        <tr><td>Total Disc. Removals</td><td>African American</td><td class="mono">2.9</td><td><strong style="color:var(--gf)">SD Year 3</strong></td></tr>
+        <tr><td>Intellectual Disabilities</td><td>African American</td><td class="mono">2.9</td><td><strong style="color:var(--gd)">SD Year 2</strong></td></tr>
+      </tbody>
+    </table></div>
+    <div class="callout"><strong>Year 3</strong> is the most serious level. TISD has four Year 3 flags, three involving African American students in discipline categories with risk ratios up to 10.2x.</div>
+  </div>
+  <div class="card">
+    <div class="card-title">Schools Identified for Improvement (2025)</div>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>School</th><th>District</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td>Highland Park EL</td><td>Texarkana ISD</td><td><span class="status-csi">CSI</span></td></tr>
+        <tr><td>Texas Middle</td><td>Texarkana ISD</td><td><span class="status-csi">CSI Re-ID</span></td></tr>
+        <tr><td>Spring Lake Park EL</td><td>Texarkana ISD</td><td><span class="status-tsi">TSI</span></td></tr>
+        <tr><td>Westlawn EL</td><td>Texarkana ISD</td><td><span class="status-tsi">TSI</span></td></tr>
+        <tr><td>Liberty-Eylau Middle</td><td>Liberty-Eylau ISD</td><td><span class="status-tsi">TSI</span></td></tr>
+        <tr><td>Redwater INT</td><td>Redwater ISD</td><td><span class="status-ats">ATS</span></td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</div></section>
+
+<!-- ════════ S15: FINDINGS ════════ -->
+<section id="findings" style="border-bottom:none"><div class="wrap">
+  <div class="sec-label">Section 15</div>
+  <div class="sec-title">Key Findings</div>
+  <div class="sec-desc">Ten critical takeaways from the data.</div>
+  <div class="finding"><div class="fn">Finding 01</div><h4>Stark Performance Divide</h4><p>Red Lick (A/91) and Pleasant Grove (B/88) dramatically outperform Texarkana ISD (D/69) and Liberty-Eylau (D/63). The gap between the highest and lowest district is 28 points.</p></div>
+  <div class="finding"><div class="fn">Finding 02</div><h4>Poverty is the Strongest Correlate</h4><p>Red Lick has 7.5% economically disadvantaged students and earned an A. Liberty-Eylau has 87.9% and earned a D. This pattern holds across every metric.</p></div>
+  <div class="finding"><div class="fn">Finding 03</div><h4>Racial Achievement Gaps are Severe</h4><p>In TISD, African American students score 48% at Approaches vs 83% for White students &mdash; a 35-point gap. In L-E and PG, the gap is 16 points each.</p></div>
+  <div class="finding"><div class="fn">Finding 04</div><h4>Liberty-Eylau's Chronic Absenteeism is a Crisis</h4><p>At 32.8%, L-E's chronic absenteeism is nearly double the state average (19.0%). White students at L-E are at 39.6%.</p></div>
+  <div class="finding"><div class="fn">Finding 05</div><h4>TISD's Middle School is in Serious Trouble</h4><p>Texas Middle earned an F (53) and has been CSI-identified two years running. Its Closing the Gaps score of 36 is the lowest of any campus across all 5 districts.</p></div>
+  <div class="finding"><div class="fn">Finding 06</div><h4>Discipline Disparities</h4><p>TISD's African American students receive ISS at 2.8x the rate of White students. Multiple Significant Disproportionality flags have reached Year 3. L-E disciplines 26.2% of its students &mdash; nearly 5x the rate of Pleasant Grove (5.4%).</p></div>
+  <div class="finding"><div class="fn">Finding 07</div><h4>TISD's SPED Program Under State Intervention</h4><p>SPED received "Needs Intervention" (DL 3) with only 26% of SPED students at Approaches and multiple disproportionality flags.</p></div>
+  <div class="finding"><div class="fn">Finding 08</div><h4>Pleasant Grove Leads in College Readiness</h4><p>PG's CCMR rate of 93.4% is the highest, driven by 81.9% dual credit participation and strong SAT/ACT performance.</p></div>
+  <div class="finding"><div class="fn">Finding 09</div><h4>Graduation Concerns at TISD</h4><p>TISD's 4-year rate (88.2%) is below state average, and its 6-year rate drops to 77.7% &mdash; many who don't graduate on time never finish.</p></div>
+  <div class="finding"><div class="fn">Finding 10</div><h4>Red Lick is the Standout Small District</h4><p>91% Approaches, 71% Meets, 40% Masters, 96.6% attendance, 4.8% chronic absenteeism &mdash; elite levels, though its size (504) and low poverty (7.5%) are important context.</p></div>
+</div></section>
+
+<footer>
+  Data: Texas Education Agency 2024-25 Accountability, TAPR, PEIMS &middot; <strong>TXKtoday.com</strong>
+</footer>
+
+<!-- ════════════════════════════════════════════ -->
+<!-- CHARTS -->
+<!-- ════════════════════════════════════════════ -->
+<script>
+(function(){
+  // -- Config --
+  Chart.defaults.font.family = "'Inter', system-ui, sans-serif";
+  Chart.defaults.font.size = 11;
+  Chart.defaults.color = '#555';
+  Chart.defaults.plugins.legend.display = false;
+  Chart.defaults.plugins.tooltip.backgroundColor = '#111';
+  Chart.defaults.plugins.tooltip.padding = 8;
+  Chart.defaults.plugins.tooltip.cornerRadius = 4;
+
+  var T='#D93644', L='#E8913A', P='#1A8A7D', R='#1B3A4B', W='#7B2D8E';
+  var DC=[T,L,P,R,W];
+  var DN=['Texarkana ISD','Liberty-Eylau ISD','Pleasant Grove ISD','Red Lick ISD','Redwater ISD'];
+  var DNS=['TISD','LEISD','PGISD','RLISD','RWISD'];
+
+  // -- Helpers --
+  function pctTick(v){return v+'%'}
+  function dollarTick(v){return '$'+(v/1000).toFixed(0)+'k'}
+
+  function mk(id, cfg){
+    var el=document.getElementById(id);
+    if(!el){console.warn('No canvas: '+id);return null;}
+    try{return new Chart(el,cfg);}catch(e){console.error(id,e);return null;}
+  }
+
+  function grouped(id, cats, sets, o){
+    o=o||{};
+    mk(id,{
+      type:'bar',
+      data:{labels:cats,datasets:sets},
+      options:{
+        responsive:true,
+        plugins:{legend:{display:true,position:'bottom',labels:{boxWidth:10,padding:10,font:{size:10}}}},
+        scales:{
+          y:{beginAtZero:!o.min,min:o.min,max:o.max,grid:{color:'#eee'},ticks:{callback:o.pct?pctTick:o.dollar?dollarTick:undefined}},
+          x:{grid:{display:false}}
+        }
+      }
+    });
+  }
+
+  function bars(id, labels, data, colors, o){
+    o=o||{};
+    var horiz=!!o.horiz;
+    var dataAxis={beginAtZero:!o.min,min:o.min,max:o.max,grid:{color:'#eee'},ticks:{callback:o.pct?pctTick:o.dollar?dollarTick:undefined}};
+    var labelAxis={grid:{display:false}};
+    mk(id,{
+      type:'bar',
+      data:{labels:labels,datasets:[{data:data,backgroundColor:colors,borderRadius:3,maxBarThickness:50}]},
+      options:{
+        responsive:true,
+        indexAxis:horiz?'y':'x',
+        scales:horiz?{x:dataAxis,y:labelAxis}:{y:dataAxis,x:labelAxis}
+      }
+    });
+  }
+
+  function dst(data,r){return DN.map(function(_,i){return{label:DNS[i],data:data[i],backgroundColor:DC[i],borderRadius:r||3,maxBarThickness:40};});}
+
+  // ══ 1. DOMAINS ══
+  grouped('c_domains',
+    ['Overall','Stu Ach','Progress','Growth','Rel Perf','Gaps'],
+    [{label:'TISD',data:[69,68,71,62,71,67],backgroundColor:T,borderRadius:3},
+     {label:'LEISD',data:[63,60,63,59,63,63],backgroundColor:L,borderRadius:3},
+     {label:'PGISD',data:[88,89,86,77,86,86],backgroundColor:P,borderRadius:3},
+     {label:'RLISD',data:[91,92,89,89,67,90],backgroundColor:R,borderRadius:3},
+     {label:'RWISD',data:[83,83,81,69,81,82],backgroundColor:W,borderRadius:3}],
+    {max:100}
+  );
+
+  // ══ 2. DEMOGRAPHICS ══
+  bars('c_enroll',DNS,[7264,1936,2365,504,1100],DC,{horiz:true});
+  bars('c_econ',DNS,[75,87.9,41.8,7.5,46.4],DC,{horiz:true,max:100,pct:true});
+
+  mk('c_race',{
+    type:'bar',
+    data:{labels:DNS,datasets:[
+      {label:'African American',data:[43.3,56.6,15.5,2.2,3.4],backgroundColor:'#1B3A4B'},
+      {label:'Hispanic',data:[21,8.6,9.2,6.2,4.3],backgroundColor:'#D96840'},
+      {label:'White',data:[27.5,24.7,64.7,85.9,87.6],backgroundColor:'#A8DADC'},
+      {label:'Asian',data:[1.3,0.2,3.1,0,0.3],backgroundColor:'#457B9D'},
+      {label:'Two+',data:[6.5,9.5,6.9,5.2,3.4],backgroundColor:'#E8913A'},
+      {label:'Other',data:[0.5,0.5,0.6,0.6,1.1],backgroundColor:'#ccc'}
+    ]},
+    options:{
+      responsive:true,
+      plugins:{legend:{display:true,position:'bottom',labels:{boxWidth:10,padding:10,font:{size:10}}}},
+      scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true,max:100,ticks:{callback:pctTick},grid:{color:'#eee'}}}
+    }
+  });
+
+  // ══ 3. STAAR ══
+  grouped('c_staar_all',
+    ['Approaches GL+','Meets GL+','Masters GL'],
+    [{label:'TISD',data:[63,36,13],backgroundColor:T,borderRadius:3},
+     {label:'LEISD',data:[54,25,6],backgroundColor:L,borderRadius:3},
+     {label:'PGISD',data:[85,61,26],backgroundColor:P,borderRadius:3},
+     {label:'RLISD',data:[91,71,40],backgroundColor:R,borderRadius:3},
+     {label:'RWISD',data:[86,60,22],backgroundColor:W,borderRadius:3}],
+    {max:100,pct:true}
+  );
+
+  grouped('c_staar_app',['RLA','Math','Science','Soc Studies'],
+    dst([[66,57,69,66],[59,47,56,55],[84,86,87,90],[95,89,84,88],[87,83,92,85]]),{max:100,pct:true});
+  grouped('c_staar_meets',['RLA','Math','Science','Soc Studies'],
+    dst([[42,29,37,39],[32,20,21,23],[60,61,63,71],[83,66,53,64],[64,58,61,50]]),{max:100,pct:true});
+  grouped('c_staar_masters',['RLA','Math','Science','Soc Studies'],
+    dst([[14,10,11,17],[9,5,1,7],[26,30,25,40],[56,32,21,33],[24,24,17,18]]),{max:100,pct:true});
+
+  // ══ 4. GAPS ══
+  grouped('c_gap_app',['All','African Am','Hispanic','White','Two+'],
+    dst([[63,48,64,83,67],[54,49,54,65,56],[85,73,78,89,87],[91,65,86,92,85],[86,66,81,88,85]]),{max:100,pct:true});
+  grouped('c_gap_meets',['All','African Am','Hispanic','White','Two+'],
+    dst([[36,21,34,58,40],[25,20,22,37,33],[61,44,50,67,59],[71,65,61,72,63],[60,33,37,62,56]]),{max:100,pct:true});
+
+  // ══ 5. SPECIAL POPS (use NaN for missing PG Gifted data) ══
+  grouped('c_sp_app',['Econ Dis','Non-Econ','Gifted','SpEd','EB/EL'],
+    dst([[55,83,95,26,53],[53,63,93,28,45],[78,90,NaN,56,66],[82,92,99,62,78],[83,89,100,53,71]]),{max:100,pct:true});
+  grouped('c_sp_meets',['Econ Dis','Non-Econ','Gifted','SpEd','EB/EL'],
+    dst([[27,60,77,10,22],[24,35,75,12,12],[49,69,NaN,25,35],[64,72,94,27,33],[53,66,96,22,21]]),{max:100,pct:true});
+
+  // ══ 6. GRADUATION ══
+  bars('c_grad',['TISD','LEISD','PGISD','RWISD','State'],[88.2,95.2,98.3,97.5,90.7],[T,L,P,W,'#999'],{min:75,max:100,pct:true});
+  bars('c_dropout',['TISD','LEISD','PGISD','RWISD','State'],[10.5,4.8,1.2,1.3,5.8],[T,L,P,W,'#999'],{pct:true});
+
+  mk('c_diploma',{
+    type:'bar',
+    data:{labels:['TISD','LEISD','PGISD','RWISD'],datasets:[
+      {label:'HSP (DLA)',data:[80.7,31,94.6,78.8],backgroundColor:'#1A8A7D',borderRadius:3},
+      {label:'HSP (Endorsement)',data:[0.7,47.2,0.6,8.8],backgroundColor:'#457B9D',borderRadius:3},
+      {label:'HSP (No Endorse)',data:[18.6,21.8,4.8,11.3],backgroundColor:'#D96840',borderRadius:3}
+    ]},
+    options:{
+      responsive:true,
+      plugins:{legend:{display:true,position:'bottom',labels:{boxWidth:10,padding:10,font:{size:10}}}},
+      scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true,max:100,ticks:{callback:pctTick},grid:{color:'#eee'}}}
+    }
+  });
+
+  // ══ 7. CCMR ══
+  bars('c_ccmr',['TISD','LEISD','PGISD','RWISD','State'],[76,68,93.4,73,74.1],[T,L,P,W,'#999'],{max:100,pct:true});
+
+  // ══ 8. ATTENDANCE ══
+  bars('c_attend',DNS.concat(['State']),[93.6,91.3,95.4,96.6,95.1,93.6],DC.concat(['#999']),{min:88,max:98,pct:true});
+  bars('c_absent',DNS.concat(['State']),[20.9,32.8,9.5,4.8,11.8,19],DC.concat(['#999']),{pct:true});
+
+  grouped('c_absent_demo',['African Am','Hispanic','White','SpEd','Econ Dis'],
+    dst([[26.5,15.2,17.1,28.6,22.8],[30.7,28.8,39.6,38.1,33],[14.7,8,8.2,14.4,13.7],[7.7,8,4.1,7.8,12.7],[27.8,12.5,10.9,13.9,15.8]]),{pct:true});
+
+  // ══ 10. GROWTH ══
+  bars('c_growth',['TISD','LEISD','RLISD','RWISD'],[55,53,79,66],[T,L,R,W],{max:100});
+  bars('c_accel',['TISD','LEISD','RLISD','RWISD'],[21,23,43,33],[T,L,R,W],{max:50,pct:true});
+
+  // ══ 11. DISCIPLINE ══
+  bars('c_disc_rate',DNS,[15.7,26.2,5.4,3.6,13.2],DC,{pct:true});
+  bars('c_disc_act',DNS,[2.66,2.52,1.78,1.22,1.86],DC,{});
+  grouped('c_disc_race',['TISD','LEISD','PGISD'],
+    [{label:'African Am ISS Rate',data:[20.9,28.7,10.9],backgroundColor:'#1B3A4B',borderRadius:3},
+     {label:'White ISS Rate',data:[7.6,16.2,3.2],backgroundColor:'#A8DADC',borderRadius:3}],{pct:true});
+
+  // ══ 13. STAFF ══
+  bars('c_ratio',DNS.concat(['State']),[13.1,11.4,13.7,11.5,10.4,14.4],DC.concat(['#999']),{max:18});
+  bars('c_salary',DNS.concat(['State']),[52748,55904,57320,54823,54468,60673],DC.concat(['#999']),{min:48000,dollar:true});
+  bars('c_turnover',DNS.concat(['State']),[19.6,23,16,11.4,19.2,18.8],DC.concat(['#999']),{pct:true});
+
+  // ══ NAV HIGHLIGHT ══
+  var secs=document.querySelectorAll('section,.hero');
+  var links=document.querySelectorAll('.topnav a');
+  var obs=new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if(e.isIntersecting){
+        var id=e.target.id;
+        links.forEach(function(a){a.classList.toggle('active',a.getAttribute('href')==='#'+id);});
+      }
+    });
+  },{rootMargin:'-30% 0px -60% 0px'});
+  secs.forEach(function(s){if(s.id)obs.observe(s);});
+})();
+</script>
+</body>
+</html>
